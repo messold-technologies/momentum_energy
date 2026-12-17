@@ -309,6 +309,8 @@ const companyValidation = [
 
 // Contact email: permissive format for primary and secondary
 const CONTACT_EMAIL_REGEX = /^[a-zA-Z0-9._|%#~`=?&/$^*!}{+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+const FIRST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
+const FIRST_NAME_MESSAGE = 'firstName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
 const LAST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
 const LAST_NAME_MESSAGE = 'lastName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
 const SALUTATIONS = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.'];
@@ -321,8 +323,8 @@ const contactValidation = [
     .withMessage('salutation must be Mr., Ms., Mrs., Dr., or Prof.'),
 
   body('customer.contacts.primaryContact.firstName')
-    .matches(/^[A-Z][a-zA-Z'-]{1,100}$/)
-    .withMessage('firstName must start with uppercase, 2-101 chars'),
+    .matches(FIRST_NAME_REGEX)
+    .withMessage(FIRST_NAME_MESSAGE),
 
   body('customer.contacts.primaryContact.middleName')
     .optional({ values: 'falsy' })
@@ -381,8 +383,8 @@ const contactValidation = [
           throw new Error('salutation must be Mr., Ms., Mrs., Dr., or Prof.');
         }
         if (!value.firstName) throw new Error('firstName is required when secondary contact is provided');
-        if (!/^[A-Z][a-zA-Z'-]{1,100}$/.test(value.firstName)) {
-          throw new Error('firstName must start with uppercase, 2-101 chars');
+        if (!FIRST_NAME_REGEX.test(value.firstName)) {
+          throw new Error(FIRST_NAME_MESSAGE);
         }
         if (!value.lastName) throw new Error('lastName is required when secondary contact is provided');
         if (!LAST_NAME_REGEX.test(value.lastName)) {
@@ -730,7 +732,7 @@ const billingValidation = [
 
       const NAME = /^[A-Z][a-zA-Z'-.]{0,100}$/;
       if (!c.concessionCardFirstName) throw new Error('concessionCardFirstName is required');
-      if (!NAME.test(c.concessionCardFirstName)) throw new Error('concessionCardFirstName invalid');
+      if (!FIRST_NAME_REGEX.test(c.concessionCardFirstName)) throw new Error('concessionCardFirstName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)');
       if (c.concessionCardMiddleName && !NAME.test(c.concessionCardMiddleName)) throw new Error('concessionCardMiddleName invalid');
       if (!c.concessionCardLastName) throw new Error('concessionCardLastName is required');
       if (!LAST_NAME_REGEX.test(c.concessionCardLastName)) throw new Error('concessionCardLastName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)');

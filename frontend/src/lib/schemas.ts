@@ -126,6 +126,8 @@ const CENTRELINK_CRN_REGEX = /^\d{9}[A-Z]$/;
 const DVA_CRN_REGEX = /^[TVNQSW][A-Z][A-Z0-9]{2}\d{4}[A-Z]?$/; // 8 or 9 chars
 const QLD_SENIORS_CRN_REGEX = /^\d{7,9}$/;
 const CONCESSION_NAME_REGEX = /^[A-Z][a-zA-Z'-.]{0,100}$/;
+const FIRST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
+const FIRST_NAME_MESSAGE = 'Must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
 const LAST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
 const LAST_NAME_MESSAGE = 'Must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
 
@@ -160,7 +162,7 @@ const concessionSchema = z
       .min(1, 'CRN / concession card number is required')
       .transform((v) => String(v ?? '').trim().toUpperCase()),
     concessionCardExpiryDate: z.string().min(1),
-    concessionCardFirstName: z.string().regex(CONCESSION_NAME_REGEX, 'Must start with capital letter (1-101 chars)'),
+    concessionCardFirstName: z.string().regex(FIRST_NAME_REGEX, FIRST_NAME_MESSAGE),
     concessionCardMiddleName: z.string().optional().refine((v) => !v || v === '' || CONCESSION_NAME_REGEX.test(v), 'Must start with capital letter (1-101 chars)'),
     concessionCardLastName: z.string().regex(LAST_NAME_REGEX, LAST_NAME_MESSAGE),
   })
@@ -573,7 +575,7 @@ export const step2Schema = z.object({
         firstName: z
           .string()
           .min(1, 'First name is required')
-          .regex(/^[A-Z][a-zA-Z'-]{1,100}$/, 'Must start with uppercase, 2-101 chars (letters, apostrophe, hyphen)'),
+          .regex(FIRST_NAME_REGEX, FIRST_NAME_MESSAGE),
         middleName: z
           .string()
           .optional()
@@ -603,7 +605,7 @@ export const step2Schema = z.object({
           firstName: z
             .string()
             .optional()
-            .refine((v) => !v || /^[A-Z][a-zA-Z'-]{1,100}$/.test(v), 'Must start with uppercase, 2-101 chars'),
+            .refine((v) => !v || FIRST_NAME_REGEX.test(v), FIRST_NAME_MESSAGE),
           middleName: z
             .string()
             .optional()
