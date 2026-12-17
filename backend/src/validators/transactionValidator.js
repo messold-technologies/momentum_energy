@@ -309,6 +309,8 @@ const companyValidation = [
 
 // Contact email: permissive format for primary and secondary
 const CONTACT_EMAIL_REGEX = /^[a-zA-Z0-9._|%#~`=?&/$^*!}{+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+const LAST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
+const LAST_NAME_MESSAGE = 'lastName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
 const SALUTATIONS = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.'];
 
 const contactValidation = [
@@ -328,8 +330,8 @@ const contactValidation = [
     .withMessage('middleName invalid'),
 
   body('customer.contacts.primaryContact.lastName')
-    .matches(/^[A-Z][a-zA-Z'-]{1,100}$/)
-    .withMessage('lastName must start with uppercase, 2-101 chars'),
+    .matches(LAST_NAME_REGEX)
+    .withMessage(LAST_NAME_MESSAGE),
 
   body('customer.contacts.primaryContact.dateOfBirth')
     .isISO8601()
@@ -383,8 +385,8 @@ const contactValidation = [
           throw new Error('firstName must start with uppercase, 2-101 chars');
         }
         if (!value.lastName) throw new Error('lastName is required when secondary contact is provided');
-        if (!/^[A-Z][a-zA-Z'-]{1,100}$/.test(value.lastName)) {
-          throw new Error('lastName must start with uppercase, 2-101 chars');
+        if (!LAST_NAME_REGEX.test(value.lastName)) {
+          throw new Error(LAST_NAME_MESSAGE);
         }
       }
       if (value.middleName && !/^[a-zA-Z'\-.\s]{1,100}$/.test(value.middleName)) {
@@ -731,7 +733,7 @@ const billingValidation = [
       if (!NAME.test(c.concessionCardFirstName)) throw new Error('concessionCardFirstName invalid');
       if (c.concessionCardMiddleName && !NAME.test(c.concessionCardMiddleName)) throw new Error('concessionCardMiddleName invalid');
       if (!c.concessionCardLastName) throw new Error('concessionCardLastName is required');
-      if (!NAME.test(c.concessionCardLastName)) throw new Error('concessionCardLastName invalid');
+      if (!LAST_NAME_REGEX.test(c.concessionCardLastName)) throw new Error('concessionCardLastName must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)');
 
       return true;
     }),

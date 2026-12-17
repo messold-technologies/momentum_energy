@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+const LAST_NAME_REGEX = /^[A-Z][a-zA-Z'\-. ]{1,100}$/;
+const LAST_NAME_MESSAGE = 'Must start with uppercase, 2-101 chars (letters, apostrophe, hyphen, period, space)';
+
 export const FIRST_ENERGY_WIZARD_STEPS = [
   { label: 'Sale', description: 'Basic info' },
   { label: 'Customer', description: 'Primary contact' },
@@ -25,7 +28,7 @@ export const formSchema = z
       title: z.string().min(1, 'Title is required'),
       first_name: z.string().min(1, 'First name is required'),
       middle_name: z.string().optional(),
-      last_name: z.string().min(1, 'Last name is required'),
+      last_name: z.string().min(1, 'Last name is required').regex(LAST_NAME_REGEX, LAST_NAME_MESSAGE),
       date_of_birth: z.string().min(1, 'Date of birth is required'),
       allow_marketing: z.boolean().default(false),
       phone_type: z.enum(['Mobile', 'Landline']).default('Mobile'),
@@ -50,7 +53,10 @@ export const formSchema = z
           concession: z.string().optional(),
           first_name: z.string().optional(),
           middle_name: z.string().optional(),
-          last_name: z.string().optional(),
+          last_name: z
+            .string()
+            .optional()
+            .refine((v) => !v || LAST_NAME_REGEX.test(v), LAST_NAME_MESSAGE),
           country: z.string().optional(),
           state: z.string().optional(),
           card_number: z.string().optional(),
@@ -178,6 +184,7 @@ export const formSchema = z
       if (!c.expires_on?.trim()) ctx.addIssue({ code: 'custom', message: 'Expiry is required', path: ['customer', 'concession', 'expires_on'] });
       if (!c.first_name?.trim()) ctx.addIssue({ code: 'custom', message: 'First name is required', path: ['customer', 'concession', 'first_name'] });
       if (!c.last_name?.trim()) ctx.addIssue({ code: 'custom', message: 'Last name is required', path: ['customer', 'concession', 'last_name'] });
+      else if (!LAST_NAME_REGEX.test(c.last_name)) ctx.addIssue({ code: 'custom', message: LAST_NAME_MESSAGE, path: ['customer', 'concession', 'last_name'] });
     }
 
     // Electricity + solar requires feed-in type.
